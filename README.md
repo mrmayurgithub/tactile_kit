@@ -1,6 +1,31 @@
-# tactile_kit
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/banner.png" alt="tactile_kit" width="260" />
+</p>
 
-Flutter widgets that add press springs, haptics and optional sound to your own UI, plus hold-to-confirm and loading/success/error buttons.
+<p align="center">
+  Flutter widgets that add press springs, haptics and optional sound to your own UI, plus hold-to-confirm and loading/success/error buttons.
+</p>
+
+<p align="center">
+  <a href="https://pub.dev/packages/tactile_kit"><img src="https://img.shields.io/pub/v/tactile_kit?color=blue" alt="pub package" /></a>
+  <img src="https://img.shields.io/badge/platform-flutter-blue?logo=flutter" alt="Platform Flutter" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT" /></a>
+</p>
+
+## Table of contents
+
+- [About](#about)
+- [Getting Started](#getting-started)
+- [Usage](#usage)
+- [Custom Physics](#custom-physics)
+- [Feedback & Testing](#feedback--testing)
+- [Recipes CLI](#recipes-cli)
+- [Accessibility](#accessibility)
+- [Platform Support](#platform-support)
+- [Bugs or Requests](#bugs-or-requests)
+- [License](#license)
+
+## About
 
 - **Wrapper-first:** Works with Material, Cupertino, or custom widgets — no forced theme or styling.
 - **Zero third-party Dart dependencies:** `Flutter >= 3.27.0`, `Dart >= 3.5.0`.
@@ -8,15 +33,15 @@ Flutter widgets that add press springs, haptics and optional sound to your own U
 
 ![tactile_kit checkout demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/demo.gif)
 
-## Install
+## Getting Started
+
+Add the package:
 
 ```bash
 flutter pub add tactile_kit
 ```
 
-## Quick Start
-
-Wrap your app in `TactileScope`, then wrap your own widgets:
+Wrap your app in `TactileScope`, then wrap your own widgets (`lib/main.dart`):
 
 ```dart
 import 'dart:async';
@@ -156,7 +181,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 }
 ```
 
-## Primitives
+## Usage
 
 ### `TactilePress`
 Velocity-preserving press scale and optional downward `pressDepth`. Use `TactilePress.builder` to drive shadows or tints from `pressProgress` (`0.0` to `1.0`). Omits `AnimatedOpacity` when `pressedOpacity == 1.0`.
@@ -263,8 +288,12 @@ dart run tactile_kit add --all
 | **Web** | Skips channel (`!kIsWeb`); calls Flutter `HapticFeedback` (browser-dependent). | Skips channel; calls `SystemSound.click` for `tap`/`tick` only (browser-dependent). |
 | **Desktop** | Skips channel; calls Flutter `HapticFeedback` (typically no-op). | Skips channel; calls `SystemSound.click` for `tap`/`tick` only. |
 
-## More
+## Bugs or Requests
 
-- [`example/`](example/) — interactive checkout app.
-- [`llms.txt`](llms.txt) — full API reference.
-- [`SKILL.md`](SKILL.md) — widget selection guide & pitfalls.
+File issues or feature requests on [GitHub Issues](https://github.com/mrmayurgithub/tactile_kit/issues). Pull requests are welcome.
+
+For more details, see [`example/`](example/), [`llms.txt`](llms.txt), and [`SKILL.md`](SKILL.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
