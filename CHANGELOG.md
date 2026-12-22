@@ -1,3 +1,7 @@
+## 0.1.3
+
+* Added focused per-primitive component GIFs (`tactile_press.gif`, `morph_button.gif`, `hold_to_confirm.gif`) in `README.md` and replaced portrait sidebar thumbnails with landscape `800x500` `pub.dev` screenshot cards.
+
 ## 0.1.2
 
 * Added wordmark banner, package badges, table of contents, and bugs/license sections to `README.md`.

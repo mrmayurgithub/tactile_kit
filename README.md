@@ -31,7 +31,9 @@
 - **Zero third-party Dart dependencies:** `Flutter >= 3.27.0`, `Dart >= 3.5.0`.
 - **Native mobile engines:** iOS Core Haptics (`CHHapticEngine`) + `AVAudioEngine` (ambient, obeys mute switch); Android `VibratorManager` / `VibrationEffect` off the UI thread + `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`). Synthesized 44.1 kHz PCM audio with cached buffers and 3-voice cap (opt-in, `soundEnabled: false` by default). Ships with Privacy Manifest, SPM + CocoaPods, and AGP 8/9 support.
 
-![tactile_kit checkout demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/demo.gif)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/demo.gif" alt="tactile_kit checkout demo" width="280" />
+</p>
 
 ## Getting Started
 
@@ -186,6 +188,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
 ### `TactilePress`
 Velocity-preserving press scale and optional downward `pressDepth`. Use `TactilePress.builder` to drive shadows or tints from `pressProgress` (`0.0` to `1.0`). Omits `AnimatedOpacity` when `pressedOpacity == 1.0`.
 
+![TactilePress and TactilePress.builder demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/tactile_press.gif)
+
 ```dart
 TactilePress.builder(
   pressDepth: 2.0,
@@ -199,7 +203,7 @@ TactilePress.builder(
 ### `MorphButton`
 Frame-0 size and content morphing across `idle`, `loading`, `success`, and `error` (`IntrinsicWidth`-safe, preserves outgoing child `State`, auto-disables taps while `loading`, shakes horizontally on `error`).
 
-![MorphButton error shake and retry demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/error_shake.gif)
+![MorphButton state transitions and error shake demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/morph_button.gif)
 
 ```dart
 MorphButton(
@@ -222,6 +226,8 @@ MorphButton(
 
 ### `HoldToConfirm`
 Press-and-hold confirmation with `acceleratingDetents`, `dragSlop` (`36.0` px), outward `confirmPopVelocity`, and `onCancelDetails` (`HoldCancelReason`). Always wire `onShortTap` for a visible hint.
+
+![HoldToConfirm snap-back and completion demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/hold_to_confirm.gif)
 
 ```dart
 HoldToConfirm(
