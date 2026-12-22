@@ -1,3 +1,7 @@
+## 0.1.1
+
+* Trimmed `README.md` for readability, updated install instructions to `flutter pub add tactile_kit`, and switched embedded demo GIFs to absolute raw GitHub URLs for `pub.dev` rendering.
+
 ## 0.1.0
 
 * Initial release with zero third-party Dart dependencies.
