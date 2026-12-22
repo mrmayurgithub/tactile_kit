@@ -1,3 +1,7 @@
+## 0.1.4
+
+* Replaced the full-phone About GIF with a focused `2x2` interactive bento hero (`demo.gif`, 217 KB) showcasing `TactilePress.builder`, `SpringAnimatedSize`, `MorphButton`, and `HoldToConfirm` with live touch indicators.
+
 ## 0.1.3
 
 * Added focused per-primitive component GIFs (`tactile_press.gif`, `morph_button.gif`, `hold_to_confirm.gif`) in `README.md` and replaced portrait sidebar thumbnails with landscape `800x500` `pub.dev` screenshot cards.

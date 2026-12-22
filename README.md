@@ -32,7 +32,7 @@
 - **Native mobile engines:** iOS Core Haptics (`CHHapticEngine`) + `AVAudioEngine` (ambient, obeys mute switch); Android `VibratorManager` / `VibrationEffect` off the UI thread + `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`). Synthesized 44.1 kHz PCM audio with cached buffers and 3-voice cap (opt-in, `soundEnabled: false` by default). Ships with Privacy Manifest, SPM + CocoaPods, and AGP 8/9 support.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/demo.gif" alt="tactile_kit checkout demo" width="280" />
+  <img src="https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/demo.gif" alt="tactile_kit interactive primitives demo" width="640" />
 </p>
 
 ## Getting Started
