@@ -1,0 +1,57 @@
+name: tactile_kit
+description: >-
+  Wrapper-first tactile micro-interactions for Flutter: interruptible spring
+  physics, synced native haptics, and pluggable micro-audio with zero visual
+  lock-in.
+version: 0.1.0
+homepage: https://github.com/mrmayurgithub/tactile_kit
+repository: https://github.com/mrmayurgithub/tactile_kit
+issue_tracker: https://github.com/mrmayurgithub/tactile_kit/issues
+
+topics:
+  - animation
+  - haptics
+  - physics
+  - micro-interactions
+  - ui
+
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
+
+screenshots:
+  - description: 3D keycap press squish with live shadow collapse (TactilePress.builder)
+    path: doc/assets/tactile_press_keycaps.png
+  - description: Press-and-hold progressive fill with accelerating haptic detents (HoldToConfirm)
+    path: doc/assets/hold_to_confirm.png
+  - description: Zero-layout-jump spring morph into Paid confirmation state (MorphButton)
+    path: doc/assets/morph_button_paid.png
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+executables:
+  tactile_kit:
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.tactilekit.tactile_kit
+        pluginClass: TactileKitPlugin
+      ios:
+        pluginClass: TactileKitPlugin

@@ -1,0 +1,26 @@
+# Dart / Flutter build & tooling artifacts
+.dart_tool/
+.packages
+build/
+coverage/
+doc/api/
+pubspec.lock
+*.iml
+.idea/
+.DS_Store
+example/.dart_tool/
+example/build/
+example/pubspec.lock
+example/.idea/
+example/*.iml
+example/.flutter-plugins
+example/.flutter-plugins-dependencies
+example/android/.kotlin/
+example/android/.gradle/
+example/android/local.properties
+
+# High-res MP4 promo clips kept in git, excluded from pub.dev archive (README uses GIFs)
+doc/assets/*.mp4
+
+# Internal planning notes kept in git, excluded from pub.dev archive
+PROJECT_INTENT.md

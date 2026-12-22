@@ -1,0 +1,48 @@
+group "dev.tactilekit.tactile_kit"
+version "0.1.0"
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath "com.android.tools.build:gradle:9.0.1"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.20"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "com.android.library"
+// AGP 9.0+ registers Built-in Kotlin automatically; apply kotlin-android
+// only on AGP 8.x consumer apps where the kotlin extension is not present.
+if (extensions.findByName("kotlin") == null) {
+    apply plugin: "kotlin-android"
+}
+
+android {
+    namespace = "dev.tactilekit.tactile_kit"
+    compileSdk = 36
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        minSdk = 24
+    }
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}

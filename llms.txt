@@ -1,0 +1,175 @@
+# tactile_kit
+
+> Wrapper-first Flutter tactile micro-interactions (v0.1.0): interruptible spring physics, synced native haptics, and opt-in zero-asset micro-audio — with zero visual lock-in.
+
+`import 'package:tactile_kit/tactile_kit.dart';` · Flutter >= 3.27.0 · Dart >= 3.5.0 · no third-party Dart dependencies.
+
+## Core Philosophy
+
+- **Wrapper-first:** primitives wrap your existing widget and never supply styling, colors, typography, or layout.
+- **Zero visual lock-in:** you own 100% of rendering via `child` or `builder`; CLI recipes are copy-paste code you own outright.
+- **Interruptible physics:** velocity-preserving Flutter `SpringSimulation`s, never fixed curves.
+- **Hybrid distribution:** core engine on `pub.dev`; polished UI as optional `dart run tactile_kit` recipes.
+- **Safe by default:** driver errors are swallowed, `soundEnabled` is `false`, and OS reduced motion is respected automatically.
+
+## Public API Quick Reference (v0.1.0)
+
+### `TactileScope` (InheritedWidget)
+`const TactileScope({Key? key, required TactileConfig config, required Widget child})`
+- `TactileScope.of(context)` → config, subscribes `context` (use in `build()`); falls back to `const TactileConfig()` with no scope.
+- `TactileScope.read(context)` → config, no dependency (safe in callbacks, timers, animation listeners).
+- `TactileScope.maybeOf(context)` → config or `null`.
+
+### `TactileConfig`
+```dart
+const TactileConfig({
+  TactileFeel feel = TactileFeel.crisp, bool hapticsEnabled = true, bool soundEnabled = false,
+  double hapticIntensity = 1.0, double soundVolume = 1.0, bool? reduceMotion, // null => MediaQuery.disableAnimationsOf
+  HapticDriver hapticDriver = const NativeHapticDriver(), SoundDriver soundDriver = const NativeSoundDriver(),
+})
+```
+- `resolveReduceMotion(context)` → `bool`; `toFeedback()` → `TactileFeedback`.
+- `copyWith({feel, hapticsEnabled, soundEnabled, hapticIntensity, soundVolume, reduceMotion, clearReduceMotion = false, hapticDriver, soundDriver})`; value equality implemented.
+
+### `TactileFeel`
+`const TactileFeel({required SpringDescription pressSpring, required SpringDescription morphSpring, required SpringDescription snapBackSpring, double pressedScale = 0.93, double pressDepth = 0.0, double pressedOpacity = 1.0})`
+- Presets, as `mass/stiffness/damping` for `press · morph · snapBack`, plus `pressedScale`:
+  `crisp` (default) `1/520/32 · 1/420/30 · 1/460/30`, `0.93`; `snappy` `1/850/55 · 1/680/48 · 1/740/50`, `0.95`; `soft` `1/300/14 · 1/250/16 · 1/280/14`, `0.90`; `heavy` `2/260/36 · 1.8/240/34 · 2/250/36`, `0.89`.
+- Every preset: `pressDepth: 0.0`, `pressedOpacity: 1.0`. `copyWith(...)` available.
+
+### `TactileSpring` (`abstract final class`)
+`SpringDescription TactileSpring.perceptual({required double duration /* seconds, > 0 */, double bounce = 0.0, double mass = 1.0})`
+- SwiftUI/Figma `duration + bounce` model. `bounce` clamps to `[-0.95, 0.95]`: `0` critically damped, `> 0` bouncy, `< 0` overdamped.
+
+### `SpringDriver`
+```dart
+SpringDriver({required TickerProvider vsync, double initialValue = 0.0,
+  Tolerance tolerance = const Tolerance(distance: 0.0005, velocity: 0.005)})
+```
+- `controller`, `tolerance`, `value`, `velocity`.
+- `animateTo(double target, {required SpringDescription spring, double? initialVelocity, bool snap = false})` → `TickerFuture?`.
+- `impulse(double velocity, {double target = 0.0, required SpringDescription spring, bool snap = false})` → `TickerFuture?`.
+- `jumpTo(double)`, `dispose()`. `snap: true` jumps instantly (reduced motion).
+
+### `SpringAnimatedSize`
+`const SpringAnimatedSize({Key? key, required Widget child, SpringDescription spring = const SpringDescription(mass: 1.0, stiffness: 420, damping: 30), bool reduceMotion = false, AlignmentGeometry alignment = Alignment.center, Clip clipBehavior = Clip.hardEdge})`
+Velocity-preserving width/height springs (replaces curve-based `AnimatedSize`); supports dry layout and intrinsics. First layout jumps to child size, later size changes animate.
+
+### `TactileEvent` (enum)
+`none`, `tick` (detent/notch), `tap` (light press), `confirm` (success), `thud` (cancel/boundary), `error` (failure).
+
+### `TactileFeedback`
+```dart
+const TactileFeedback({bool hapticsEnabled = true, bool soundEnabled = false, double hapticIntensity = 1.0,
+  double soundVolume = 1.0, HapticDriver hapticDriver = const NativeHapticDriver(), SoundDriver soundDriver = const NativeSoundDriver()})
+```
+- `static const instance`; `static of(context)` — subscribes via `TactileScope.of(context)`, so use it in `build()`. Inside callbacks, timers, or listeners use `TactileScope.read(context).toFeedback()` instead.
+- `trigger(TactileEvent, {double intensity = 1.0})`; shorthands `tick()`, `tap()`, `confirm()`, `thud()`, `error()` (each `{double intensity = 1.0}`).
+- Effective strength = `intensity * hapticIntensity` / `intensity * soundVolume`; `none` and `<= 0` are no-ops; driver exceptions never escape.
+
+### Drivers
+`abstract interface class HapticDriver { Future<void> trigger(TactileEvent event, {double intensity = 1.0}); }`
+`abstract interface class SoundDriver { Future<void> play(TactileEvent event, {double volume = 1.0}); }`
+Implementations (all `const`): `NativeHapticDriver`, `NoopHapticDriver`, `NativeSoundDriver`, `NoopSoundDriver`.
+
+### `TactilePress` / `TactilePress.builder`
+```dart
+const TactilePress({Key? key, required Widget child, VoidCallback? onTap, VoidCallback? onLongPress, bool enabled = true,
+  double? scaleDown, double? pressDepth, double? pressedOpacity, SpringDescription? spring,
+  TactileEvent pressFeedback = TactileEvent.tap, TactileEvent releaseFeedback = TactileEvent.none,
+  AlignmentGeometry alignment = Alignment.center, HitTestBehavior hitTestBehavior = HitTestBehavior.opaque, String? semanticLabel})
+```
+- `.builder` replaces `child` with `required TactilePressBuilder builder` = `Widget Function(BuildContext, double pressProgress)` (`0.0` rest → `1.0` full press).
+- Null overrides resolve from scope `feel`: `pressedScale`, `pressDepth` (`0.0`), `pressedOpacity` (`1.0`), `pressSpring`.
+- Interactive only when `enabled && (onTap != null || onLongPress != null)`; otherwise inert (no squish, no feedback).
+- Includes `Semantics`, keyboard `Enter`/`Space` activation, and mouse cursor; quick taps hold the dip 65 ms before rebounding.
+
+### `MorphButton` / `MorphState`
+`enum MorphState { idle, loading, success, error }`
+```dart
+const MorphButton({Key? key, required MorphState state, required Widget Function(BuildContext, MorphState) builder,
+  VoidCallback? onTap, BoxDecoration? Function(BuildContext, MorphState)? decorationBuilder, EdgeInsetsGeometry? padding,
+  bool enabled = true, bool allowTapWhileLoading = false, SpringDescription? morphSpring,
+  SpringDescription shakeSpring = const SpringDescription(mass: 1.0, stiffness: 2000, damping: 13), double shakeVelocity = 850.0,
+  TactileEvent tapFeedback = TactileEvent.tap, TactileEvent successFeedback = TactileEvent.confirm, TactileEvent errorFeedback = TactileEvent.error,
+  AlignmentGeometry alignment = Alignment.center, Clip clipBehavior = Clip.hardEdge,
+  AnimatedSwitcherTransitionBuilder? contentTransitionBuilder, Duration contentTransitionDuration = const Duration(milliseconds: 180),
+  Duration decorationDuration = const Duration(milliseconds: 220), String? semanticLabel})
+```
+- Wraps content in `SpringAnimatedSize` + `TactilePress` (tappable only when `enabled && onTap != null && (state != loading || allowTapWhileLoading)`).
+- `successFeedback` / `errorFeedback` fire only on `didUpdateWidget` transitions into those states; `error` also applies a horizontal spring shake.
+- Default content swap: staggered fade + scale `0.90 → 1.0` over 180 ms; `decorationBuilder` animates via `AnimatedContainer` (easeOutCubic, 220 ms).
+
+### `HoldToConfirm` / `HoldCancelDetails` / `HoldCancelReason`
+```dart
+typedef HoldToConfirmBuilder = Widget Function(BuildContext context, double progress, bool isHolding);
+enum HoldCancelReason { shortTap, releasedEarly, draggedOff, pointerCanceled, disabled }
+class HoldCancelDetails { const HoldCancelDetails({required double progress, required HoldCancelReason reason}); }
+
+const HoldToConfirm({Key? key, required HoldToConfirmBuilder builder, Duration duration = const Duration(milliseconds: 1200),
+  int hapticSteps = 5, bool acceleratingDetents = true, double dragSlop = 36.0, VoidCallback? onConfirmed,
+  VoidCallback? onCancel, ValueChanged<HoldCancelDetails>? onCancelDetails, VoidCallback? onShortTap, VoidCallback? onHoldStart,
+  bool enabled = true, bool resetAfterConfirm = true, bool allowInstantKeyboardConfirm = false,
+  double scaleWhileHolding = 0.965, double confirmPopVelocity = 1.6, SpringDescription? snapBackSpring, SpringDescription? pressSpring,
+  TactileEvent startFeedback = TactileEvent.tap, TactileEvent stepFeedback = TactileEvent.tick,
+  TactileEvent confirmFeedback = TactileEvent.confirm, TactileEvent cancelFeedback = TactileEvent.thud,
+  AlignmentGeometry alignment = Alignment.center, HitTestBehavior hitTestBehavior = HitTestBehavior.opaque, String? semanticLabel})
+```
+- Interactive only when `enabled && onConfirmed != null`.
+- `hapticSteps: N` fires `N - 1` intermediate ticks; each escalates to `0.38 + 0.60 * (stepIndex / (hapticSteps - 1))`.
+- Release at progress `< 0.04` becomes `HoldCancelReason.shortTap`. Order: `onCancelDetails` always → `onShortTap` (short tap) or, when progress >= 0.04, `cancelFeedback` + `onCancel`. `disabled` cancels fire no callbacks.
+- Accessibility: `Semantics.onLongPress` confirms; keyboard `Enter`/`Space` fires `onShortTap` unless `allowInstantKeyboardConfirm: true`.
+- `resetAfterConfirm: false` latches progress at `1.0` until the next hold restarts from `0.0`.
+
+## CLI Commands
+
+Requires `tactile_kit` in `pubspec.yaml` so `dart run tactile_kit` resolves.
+```bash
+dart run tactile_kit list
+dart run tactile_kit add keycap_button hold_pay_pill cue_pad
+dart run tactile_kit add --all
+dart run tactile_kit add unknown_recipe        # "Unknown recipe", exit code 64
+dart run tactile_kit add keycap_button --dir lib/widgets/tactile --force
+dart run tactile_kit --help
+```
+| Recipe | File (default `lib/ui/tactile/`) | Widget | Notes |
+|---|---|---|---|
+| `keycap_button` | `tactile_keycap_button.dart` | `TactileKeycapButton` | 3D keycap, collapsing lip, dual shadow, `selected` state |
+| `hold_pay_pill` | `tactile_hold_pay_pill.dart` | `TactileHoldPayPill` | `HoldToConfirm` inside `MorphButton.idle`; `idle → loading → success/error`; `onConfirmed: Future<bool> Function()?` |
+| `cue_pad` | `tactile_cue_pad.dart` | `TactileCuePad` | 5 keys firing `tick/tap/thud/confirm/error`; device audit tool |
+- `--dir <path>` / `--dir=<path>` (default `lib/ui/tactile`; cannot escape the working directory), `--force` / `-f`, `-h` / `--help`.
+- Exit codes: `0` ok, `1` existing-file conflict (without `--force`) or write failure, `64` usage error.
+- Recipes are standalone Dart files importing only `package:flutter/material.dart` and `package:tactile_kit/tactile_kit.dart`.
+
+## Platform Matrix (v0.1.0, honest)
+
+| Platform | Haptics (`NativeHapticDriver`) | Micro-audio (`NativeSoundDriver`, only if `soundEnabled: true`) |
+|---|---|---|
+| **Android** (minSdk 24) | Channel `dev.tactilekit/haptics` → `VibratorManager` / `VibrationEffect`; intensity shapes amplitude (clamped 80–255 with amplitude control) and tick duration. Falls back to Flutter `HapticFeedback` without a channel/vibrator. `VIBRATE` permission merged by the plugin manifest. | Channel `dev.tactilekit/sound` → zero-asset procedural PCM on `AudioTrack` (44.1 kHz mono, `USAGE_ASSISTANCE_SONIFICATION`, max 3 concurrent tracks), distinct cue per event. |
+| **iOS** (13+) | Channel `dev.tactilekit/haptics` → Apple Core Haptics (`CHHapticEngine` transient intensity + sharpness on background queue) with automatic `UIImpactFeedbackGenerator` / `UINotificationFeedbackGenerator` fallback. | Channel `dev.tactilekit/sound` → zero-asset procedural PCM on `AVAudioEngine` (44.1 kHz mono, 3-node pool, `AVAudioSession.Category.ambient` + `.mixWithOthers` so it respects the mute switch and never interrupts music). |
+| **Web** | No-op. | No-op. |
+| **Desktop** (macOS / Windows / Linux) | No-op. | `SystemSound.click` for `tap` / `tick` only (often inaudible); others silent. |
+
+- `soundEnabled` defaults to `false` everywhere; `hapticsEnabled` defaults to `true`. Simulators/emulators often lack haptic hardware — verify on devices.
+- Reduced motion keeps `TactilePress` / `HoldToConfirm` scale at `1.0` (no squish; `pressDepth` `0.0`, confirm pop `0.0`, hold cancel snaps progress to `0.0`), snaps `MorphButton` / `SpringAnimatedSize` directly to target sizes, zeroes `MorphButton` error shake, and makes content/decoration swaps immediate. It does NOT mute haptics or sound.
+
+## Critical Guardrails & Anti-Patterns
+
+1. **Compose in the right direction:** put `HoldToConfirm` inside `MorphButton.builder`'s `MorphState.idle` branch, with `scaleWhileHolding: 1.0`, `resetAfterConfirm: false`, and `confirmFeedback: TactileEvent.none` on the hold and `successFeedback: confirm` / `errorFeedback: error` on the morph, so confirmation fires once and the filled bar stays latched while morphing out. Do NOT give that outer `MorphButton` an `onTap` (it adds a second tap cue and competes with holding).
+2. **Always wire `onShortTap`:** a quick tap on `HoldToConfirm` fires no `cancelFeedback`; without `onShortTap` it is silent. Show a "Press and hold" hint or fire a `tap()` cue.
+3. **`HoldToConfirm` requires `onConfirmed`:** with `onConfirmed == null` it is completely inert.
+4. **`TactilePress` requires `onTap` or `onLongPress`:** with both null it is inert even when `enabled: true`.
+5. **Keep `pressDepth: 0.0` for flat UI** (list rows, nav icons, standard buttons — the default). Use `1.5–2.5` or the `keycap_button` recipe / `TactilePress.builder` only for elevated 3D keycaps.
+6. **`TactileScope.read` in callbacks, `TactileScope.of` in `build()`:** `of` registers an `InheritedWidget` dependency; `read` does not. In handlers use `TactileScope.read(context).toFeedback()`.
+7. **Don't double-wrap:** `MorphButton` already contains `TactilePress`; never nest another one.
+8. **Mobile vs Web/Desktop audio:** full zero-asset procedural micro-audio runs natively on both Android and iOS (`soundEnabled: true` is opt-in); Web/Desktop fall back to clicks or no-op unless you inject a custom `SoundDriver`.
+9. **Don't pin `MorphButton` with tight width/height** when you want size morphing — tight constraints clamp `SpringAnimatedSize`. Size via padding and content.
+10. **Transition-only haptics:** `MorphButton.successFeedback` / `errorFeedback` fire on state changes after first build, not on initial mount.
+11. **Reduced motion ≠ muted:** with `reduceMotion: true` / `MediaQuery.disableAnimationsOf`, `TactilePress` and `HoldToConfirm` stay at scale `1.0` (no squish, `pressDepth: 0.0`, zero confirm pop, cancel snaps progress to `0.0`), `MorphButton` / `SpringAnimatedSize` jump straight to the new size with zero error-shake offset and instant content/decoration swaps — but haptics and sound still fire. Gate `hapticsEnabled` / `soundEnabled` separately.
+12. **Don't animate scale around `TactilePress` / `MorphButton`** — they own the transform. Compose `TactilePress.builder` and read `pressProgress` for shadow, elevation, or surface tint.
+13. **Prefer scope-level `TactileFeel` presets** over per-widget spring overrides, which bypass the user's chosen feel.
+14. **Treat recipes as starting points:** copy them into the app and restyle to the user's design tokens instead of shipping their theme-derived defaults.
+15. **External animations (Lottie, Rive, Hero, confetti, custom painters):**
+    - `TactilePress` and `MorphButton` preserve child `State` during press and morph transitions (zero reset flashes for Lottie/Rive/spinners).
+    - Feed `TactilePress.builder`'s `pressProgress` (`0..1`) or `HoldToConfirm.builder`'s `progress` (`0..1`) into Rive/Lottie/shader inputs instead of adding a competing `GestureDetector` or `InkWell`.
+    - Pass `clipBehavior: Clip.none` on `MorphButton` or `SpringAnimatedSize` if a child animates outside the button bounds (e.g., confetti bursts, sparkles, or outer glows).
