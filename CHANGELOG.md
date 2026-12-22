@@ -1,3 +1,7 @@
+## 0.1.6
+
+* Removed `pubspec.yaml` `screenshots:` sidebar thumbnails and unused static PNGs (README GIFs remain the primary visuals).
+
 ## 0.1.5
 
 * Deferred `TactilePress` squish and press feedback by `40 ms` inside `Scrollable` ancestors so scrolling lists never triggers phantom dips or haptics, while keeping fast taps responsive.

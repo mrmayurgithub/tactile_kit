@@ -2,7 +2,7 @@ name: tactile_kit
 description: >-
   Flutter widgets that add press springs, haptics, and optional sound to your
   own UI, plus hold-to-confirm and loading/success/error buttons.
-version: 0.1.5
+version: 0.1.6
 homepage: https://github.com/mrmayurgithub/tactile_kit
 repository: https://github.com/mrmayurgithub/tactile_kit
 issue_tracker: https://github.com/mrmayurgithub/tactile_kit/issues
@@ -21,14 +21,6 @@ platforms:
   macos:
   web:
   windows:
-
-screenshots:
-  - description: 3D keycap press squish with live shadow collapse (TactilePress.builder)
-    path: doc/assets/tactile_press_keycaps.png
-  - description: Press-and-hold progressive fill with accelerating haptic detents (HoldToConfirm)
-    path: doc/assets/hold_to_confirm.png
-  - description: Zero-layout-jump spring morph into Paid confirmation state (MorphButton)
-    path: doc/assets/morph_button_paid.png
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
