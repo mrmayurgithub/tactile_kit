@@ -111,7 +111,7 @@ const TactilePress({
 - `.builder` replaces `child` with `required TactilePressBuilder builder` = `Widget Function(BuildContext, double pressProgress)` (`0.0` rest -> `1.0` full press).
 - Null overrides resolve from scope `feel`: `pressedScale`, `pressDepth` (`0.0`), `pressedOpacity` (`1.0`), `pressSpring`.
 - Interactive only when `enabled && (onTap != null || onLongPress != null)`; otherwise inert.
-- Includes `Semantics(button: onTap != null, enabled: ..., label: semanticLabel)`, `FocusableActionDetector` (`Enter`/`Space` runs `onTap`), and mouse cursor; quick taps hold the dip `65 ms` when released before reaching 75% of press travel; `pressedOpacity < 1.0` uses `AnimatedOpacity` (`90 ms`, `Duration.zero` under reduced motion), omitted when `1.0`.
+- Includes `Semantics(button: onTap != null, enabled: ..., label: semanticLabel)`, `FocusableActionDetector` (`Enter`/`Space` runs `onTap`), and mouse cursor; defers press `40 ms` inside `Scrollable` ancestors and cancels on `kTouchSlop` drift (no phantom scroll-drag haptics); quick taps hold the dip `65 ms` when released before reaching 75% of press travel; `pressedOpacity < 1.0` uses `AnimatedOpacity` (`90 ms`, `Duration.zero` under reduced motion), omitted when `1.0`.
 
 ### `MorphButton` / `MorphState`
 `enum MorphState { idle, loading, success, error }`

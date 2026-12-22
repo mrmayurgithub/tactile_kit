@@ -141,11 +141,14 @@ class TactilePress extends StatefulWidget {
 class _TactilePressState extends State<TactilePress>
     with SingleTickerProviderStateMixin {
   static const Duration _minQuickTapHold = Duration(milliseconds: 65);
+  static const Duration _scrollablePressDelay = Duration(milliseconds: 40);
 
   late final SpringDriver _scaleDriver;
   bool _isPressed = false;
   int? _activePointer;
+  Offset? _downPosition;
   Timer? _releaseTimer;
+  Timer? _scrollDeferTimer;
 
   bool get _isInteractive =>
       widget.enabled && (widget.onTap != null || widget.onLongPress != null);
@@ -159,16 +162,17 @@ class _TactilePressState extends State<TactilePress>
   @override
   void didUpdateWidget(TactilePress oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_isInteractive && (_isPressed || _releaseTimer != null)) {
-      _cancelReleaseTimer();
+    if (!_isInteractive) {
+      _cancelTimers();
       _activePointer = null;
+      _downPosition = null;
       _releaseImmediate();
     }
   }
 
   @override
   void dispose() {
-    _cancelReleaseTimer();
+    _cancelTimers();
     _scaleDriver.dispose();
     super.dispose();
   }
@@ -178,6 +182,16 @@ class _TactilePressState extends State<TactilePress>
     _releaseTimer = null;
   }
 
+  void _cancelScrollDeferTimer() {
+    _scrollDeferTimer?.cancel();
+    _scrollDeferTimer = null;
+  }
+
+  void _cancelTimers() {
+    _cancelReleaseTimer();
+    _cancelScrollDeferTimer();
+  }
+
   void _handlePointerDown(PointerDownEvent event) {
     if (!_isInteractive || _activePointer != null) return;
     if (event.kind == PointerDeviceKind.mouse &&
@@ -185,21 +199,53 @@ class _TactilePressState extends State<TactilePress>
       return;
     }
     _activePointer = event.pointer;
+    _downPosition = event.position;
     final hadPendingRelease = _releaseTimer != null;
-    _cancelReleaseTimer();
+    _cancelTimers();
+
+    if (context.findAncestorStateOfType<ScrollableState>() != null) {
+      // Inside a Scrollable, defer squish and pressFeedback briefly so scroll
+      // drags do not trigger phantom dips or haptics before the gesture arena
+      // resolves.
+      _scrollDeferTimer = Timer(_scrollablePressDelay, () {
+        _scrollDeferTimer = null;
+        if (!mounted || _activePointer != event.pointer) return;
+        _pressDown(forceRestart: hadPendingRelease);
+      });
+      return;
+    }
+
     _pressDown(forceRestart: hadPendingRelease);
+  }
+
+  void _handlePointerMove(PointerMoveEvent event) {
+    if (event.pointer != _activePointer || _downPosition == null) return;
+    if ((event.position - _downPosition!).distance > kTouchSlop) {
+      _activePointer = null;
+      _downPosition = null;
+      _cancelTimers();
+      _releaseImmediate();
+    }
   }
 
   void _handlePointerUp(PointerUpEvent event) {
     if (event.pointer != _activePointer) return;
     _activePointer = null;
+    _downPosition = null;
+    if (_scrollDeferTimer != null) {
+      // Fast tap inside a Scrollable completed before the defer timer fired:
+      // run the quick-tap dip so fast taps still feel responsive.
+      _cancelScrollDeferTimer();
+      _pressDown(forceRestart: true);
+    }
     _scheduleOrFinishRelease();
   }
 
   void _handlePointerCancel(PointerCancelEvent event) {
     if (event.pointer != _activePointer) return;
     _activePointer = null;
-    _cancelReleaseTimer();
+    _downPosition = null;
+    _cancelTimers();
     _releaseImmediate();
   }
 
@@ -216,7 +262,9 @@ class _TactilePressState extends State<TactilePress>
 
   void _handleKeyboardActivate() {
     if (!_isInteractive || widget.onTap == null) return;
-    _cancelReleaseTimer();
+    _activePointer = null;
+    _downPosition = null;
+    _cancelTimers();
     _pressDown(forceRestart: true);
     if (widget.releaseFeedback != TactileEvent.none) {
       unawaited(
@@ -229,7 +277,8 @@ class _TactilePressState extends State<TactilePress>
 
   void _handleCancel() {
     _activePointer = null;
-    _cancelReleaseTimer();
+    _downPosition = null;
+    _cancelTimers();
     _releaseImmediate();
   }
 
@@ -366,6 +415,7 @@ class _TactilePressState extends State<TactilePress>
         child: Listener(
           behavior: widget.hitTestBehavior,
           onPointerDown: _isInteractive ? _handlePointerDown : null,
+          onPointerMove: _isInteractive ? _handlePointerMove : null,
           onPointerUp: _isInteractive ? _handlePointerUp : null,
           onPointerCancel: _isInteractive ? _handlePointerCancel : null,
           child: GestureDetector(

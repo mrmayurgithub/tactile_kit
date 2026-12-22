@@ -198,7 +198,7 @@ TactilePress.builder(
 )
 ```
 
-*Springs:* scale and `pressDepth` (`feel.pressSpring`). *Fixed durations:* `65 ms` quick-tap dip hold when released before 75% of press travel; `90 ms` `AnimatedOpacity` if `pressedOpacity < 1.0`.
+*Springs:* scale and `pressDepth` (`feel.pressSpring`). *Fixed durations:* `40 ms` press defer inside scrollables (prevents scroll-drag buzz/squish, cancels on `kTouchSlop` drift); `65 ms` quick-tap dip hold when released before 75% of press travel; `90 ms` `AnimatedOpacity` if `pressedOpacity < 1.0`.
 
 ### `MorphButton`
 Frame-0 size and content morphing across `idle`, `loading`, `success`, and `error` (`IntrinsicWidth`-safe, preserves outgoing child `State`, auto-disables taps while `loading`, shakes horizontally on `error`).

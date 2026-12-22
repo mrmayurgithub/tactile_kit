@@ -187,9 +187,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
         await gesture.up();
 
-        // Check mid-rebound right after lifting: squish must be clearly visible.
-        await tester.pump(const Duration(milliseconds: 16));
+        // Check during the 65ms quick-tap dip right after lifting: squish must
+        // be clearly visible even with the 40ms scrollable scroll-guard delay.
+        await tester.pump(const Duration(milliseconds: 40));
         expect(currentScale(), lessThan(0.98));
+        expect(haptics.events, <TactileEvent>[TactileEvent.tap]);
 
         await tester.pumpAndSettle();
         expect(taps, 1);
@@ -287,6 +289,102 @@ void main() {
           ),
         );
         expect(find.byType(AnimatedOpacity), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'scrolling a ListView does not squish or fire haptics on TactilePress',
+      (tester) async {
+        final haptics = _FakeHapticDriver();
+        var taps = 0;
+
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: TactileScope(
+              config: TactileConfig(hapticDriver: haptics),
+              child: ListView(
+                children: <Widget>[
+                  for (var i = 0; i < 20; i++)
+                    TactilePress(
+                      scaleDown: 0.90,
+                      onTap: () => taps++,
+                      child: SizedBox(height: 80, child: Text('Row $i')),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        final firstPress = find.byType(TactilePress).first;
+        final transformFinder = find.descendant(
+          of: firstPress,
+          matching: find.byType(Transform),
+        );
+
+        final gesture = await tester.startGesture(tester.getCenter(firstPress));
+        await tester.pump(const Duration(milliseconds: 16));
+        await gesture.moveBy(const Offset(0, -30));
+        await tester.pump(const Duration(milliseconds: 16));
+        await gesture.moveBy(const Offset(0, -120));
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          closeTo(1.0, 0.001),
+        );
+        expect(haptics.events, isEmpty);
+
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(taps, 0);
+        expect(haptics.events, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'dragging past touch slop releases squish immediately before pointer up',
+      (tester) async {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: TactilePress(
+                scaleDown: 0.90,
+                onTap: () {},
+                child: const SizedBox(width: 140, height: 52),
+              ),
+            ),
+          ),
+        );
+
+        final transformFinder = find.descendant(
+          of: find.byType(TactilePress),
+          matching: find.byType(Transform),
+        );
+
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.byType(TactilePress)),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          lessThan(0.96),
+        );
+
+        // Drag past kTouchSlop while still holding the pointer down.
+        await gesture.moveBy(const Offset(0, 40));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Transform>(transformFinder).transform.storage[0],
+          closeTo(1.0, 0.01),
+        );
+
+        await gesture.up();
+        await tester.pumpAndSettle();
       },
     );
   });

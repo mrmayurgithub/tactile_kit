@@ -1,3 +1,8 @@
+## 0.1.5
+
+* Deferred `TactilePress` squish and press feedback by `40 ms` inside `Scrollable` ancestors so scrolling lists never triggers phantom dips or haptics, while keeping fast taps responsive.
+* Added `kTouchSlop` drag-off cancellation in `TactilePress` so dragging off a button immediately rebounds before pointer-up, and hardened pointer state cleanup on disable/keyboard activation.
+
 ## 0.1.4
 
 * Replaced the full-phone About GIF with a focused `2x2` interactive bento hero (`demo.gif`, 217 KB) showcasing `TactilePress.builder`, `SpringAnimatedSize`, `MorphButton`, and `HoldToConfirm` with live touch indicators.
