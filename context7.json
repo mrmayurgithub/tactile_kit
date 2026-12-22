@@ -1,0 +1,19 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "tactile_kit",
+  "description": "Flutter widgets that add press springs, native haptics, and optional procedural sound to your own UI, plus hold-to-confirm and loading/success/error buttons.",
+  "excludeFolders": [
+    "doc/assets",
+    "example/android",
+    "example/ios",
+    "example/macos",
+    "example/web"
+  ],
+  "rules": [
+    "Import only `package:tactile_kit/tactile_kit.dart` and wrap the user's existing widgets without replacing their colors, typography, or layout.",
+    "Use `TactileScope.of(context)` and `TactileFeedback.of(context)` only inside `build()`; in callbacks, timers, and listeners use `TactileScope.read(context).toFeedback()` and `config.readReduceMotion(context)`.",
+    "Always wire `onShortTap` with a visible hint on `HoldToConfirm` (quick taps below 4% progress fire no `cancelFeedback`). `HoldToConfirm` is inert when `onConfirmed == null`, and `TactilePress` is inert when both `onTap` and `onLongPress` are `null`.",
+    "When nesting `HoldToConfirm` inside `MorphButton`'s `MorphState.idle` branch, set `resetAfterConfirm: false`, `scaleWhileHolding: 1.0`, `confirmFeedback: TactileEvent.none` on `HoldToConfirm`, and omit `onTap` on `MorphButton` while idle.",
+    "Do not wrap `MorphButton` in `TactilePress` (it already includes one), do not pin `MorphButton` in tight `SizedBox` constraints when morphing, and remember reduced motion (`reduceMotion: true` or `MediaQuery.disableAnimationsOf`) does not mute haptics or sound."
+  ]
+}

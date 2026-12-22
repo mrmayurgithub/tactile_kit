@@ -21,3 +21,7 @@ example/android/local.properties
 
 # High-res MP4 promo clips excluded from pub.dev archive
 doc/assets/*.mp4
+
+# GitHub-only indexing config and helper tooling
+context7.json
+tool/

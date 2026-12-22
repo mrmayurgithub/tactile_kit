@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://pub.dev/packages/tactile_kit"><img src="https://img.shields.io/pub/v/tactile_kit?color=blue" alt="pub package" /></a>
+  <a href="https://github.com/mrmayurgithub/tactile_kit/actions/workflows/ci.yml"><img src="https://github.com/mrmayurgithub/tactile_kit/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/platform-flutter-blue?logo=flutter" alt="Platform Flutter" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT" /></a>
 </p>
@@ -22,6 +23,7 @@
 - [Recipes CLI](#recipes-cli)
 - [Accessibility](#accessibility)
 - [Platform Support](#platform-support)
+- [Scope](#scope)
 - [Bugs or Requests](#bugs-or-requests)
 - [License](#license)
 
@@ -33,6 +35,10 @@
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/demo.gif" alt="tactile_kit interactive primitives demo" width="640" />
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/architecture.png" alt="tactile_kit 3-layer architecture" width="640" />
 </p>
 
 ## Getting Started
@@ -188,8 +194,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
 ### `TactilePress`
 Velocity-preserving press scale and optional downward `pressDepth`. Use `TactilePress.builder` to drive shadows or tints from `pressProgress` (`0.0` to `1.0`). Omits `AnimatedOpacity` when `pressedOpacity == 1.0`.
 
-![TactilePress and TactilePress.builder demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/tactile_press.gif)
-
 ```dart
 TactilePress.builder(
   pressDepth: 2.0,
@@ -202,8 +206,6 @@ TactilePress.builder(
 
 ### `MorphButton`
 Frame-0 size and content morphing across `idle`, `loading`, `success`, and `error` (`IntrinsicWidth`-safe, preserves outgoing child `State`, auto-disables taps while `loading`, shakes horizontally on `error`).
-
-![MorphButton state transitions and error shake demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/morph_button.gif)
 
 ```dart
 MorphButton(
@@ -226,8 +228,6 @@ MorphButton(
 
 ### `HoldToConfirm`
 Press-and-hold confirmation with `acceleratingDetents`, `dragSlop` (`36.0` px), outward `confirmPopVelocity`, and `onCancelDetails` (`HoldCancelReason`). Always wire `onShortTap` for a visible hint.
-
-![HoldToConfirm snap-back and completion demo](https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/hold_to_confirm.gif)
 
 ```dart
 HoldToConfirm(
@@ -293,6 +293,18 @@ dart run tactile_kit add --all
 | **iOS** (13+) | `CHHapticEngine` (intensity + sharpness, auto-shutdown) with `UISelectionFeedbackGenerator` (`tick`), `UIImpactFeedbackGenerator`, and `UINotificationFeedbackGenerator` fallback. Async `true`; Dart fallback only if channel is unavailable. | 44.1 kHz PCM on `AVAudioEngine` (3-node pool, `.ambient` + `.mixWithOthers`). Async `true`; Dart `SystemSound.click` fallback only if channel is unavailable. |
 | **Web** | Skips channel (`!kIsWeb`); calls Flutter `HapticFeedback` (browser-dependent). | Skips channel; calls `SystemSound.click` for `tap`/`tick` only (browser-dependent). |
 | **Desktop** | Skips channel; calls Flutter `HapticFeedback` (typically no-op). | Skips channel; calls `SystemSound.click` for `tap`/`tick` only. |
+
+## Scope
+
+**What `tactile_kit` does:**
+- Adds spring-driven press response (`TactilePress`), state/size morphing (`MorphButton`, `SpringAnimatedSize`), and press-and-hold confirmation (`HoldToConfirm`) around your own widgets.
+- Provides five semantic feedback cues (`tick`, `tap`, `thud`, `confirm`, `error`) backed by native Android/iOS haptics and opt-in procedural PCM audio, plus pluggable `HapticDriver` / `SoundDriver` interfaces.
+- Ships copy-paste starter recipes via `dart run tactile_kit add ...`.
+
+**What `tactile_kit` does not do:**
+- Does not ship a themed component library, color scheme, or design system.
+- Does not author arbitrary `.ahap` or custom raw vibration waveforms beyond the five semantic cues (implement `HapticDriver` if you need custom waveforms).
+- Does not synthesize procedural audio on Web or Desktop (falls back to `SystemSound.click` for `tap`/`tick` only; implement `SoundDriver` for custom Web Audio).
 
 ## Bugs or Requests
 
