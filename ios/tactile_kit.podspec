@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'tactile_kit'
-  s.version          = '0.1.0'
+  s.version          = '0.1.8'
   s.summary          = 'Wrapper-first tactile micro-interactions, Core Haptics, and procedural micro-audio for Flutter.'
   s.description      = <<-DESC
 Native iOS Core Haptics (CHHapticEngine) and zero-asset procedural micro-audio

@@ -6,8 +6,8 @@ import 'tactile_event.dart';
 /// Interface for triggering physical haptic feedback from [TactileEvent]s.
 ///
 /// Implement this interface to plug in custom platform haptic engines (for
-/// example, iOS Core Haptics or custom waveforms) or to capture haptic events
-/// in unit/widget tests.
+/// example, custom `.ahap` waveforms or third-party haptic engines) or to
+/// capture haptic events in unit/widget tests.
 abstract interface class HapticDriver {
   /// Triggers a haptic cue for [event] scaled by [intensity] in `[0.0, 1.0]`.
   Future<void> trigger(TactileEvent event, {double intensity = 1.0});
@@ -111,10 +111,10 @@ abstract interface class SoundDriver {
   Future<void> play(TactileEvent event, {double volume = 1.0});
 }
 
-/// Default [SoundDriver] backed by `tactile_kit`'s zero-asset procedural
-/// micro-audio synthesizers on Android (`AudioTrack`) and iOS
-/// (`AVAudioEngine`, ambient mode) with graceful system-click fallback on
-/// other platforms.
+/// Default [SoundDriver] backed by `tactile_kit`'s procedural micro-audio
+/// synthesizers on Android (`AudioTrack`) and iOS (`AVAudioEngine`, ambient
+/// mode). Built-in sound is Android and iOS only; provide a custom
+/// [SoundDriver] for web or desktop audio.
 class NativeSoundDriver implements SoundDriver {
   /// Creates a native procedural micro-audio driver.
   const NativeSoundDriver();

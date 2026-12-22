@@ -1,6 +1,6 @@
 # `tactile_kit` Checkout Example
 
-An interactive coffee checkout app demonstrating `tactile_kit` v0.1.0:
+An interactive coffee checkout app demonstrating `tactile_kit` v0.1.8:
 
 - **Lab controls:** Switch live between `Crisp`, `Snappy`, `Soft`, and `Heavy`, and toggle **Haptics**, **Procedural Micro-Audio**, **Reduce Motion**, and **Simulate Card Decline**.
 - **Tappable wallet card (`TactilePress`):** Tap the brushed-metal card to switch between `tactile / personal` and `tactile / everyday` with spring press feedback.

@@ -31,7 +31,7 @@
 
 - **Wrapper-first:** Works with Material, Cupertino, or custom widgets — no forced theme or styling.
 - **Zero third-party Dart dependencies:** `Flutter >= 3.27.0`, `Dart >= 3.5.0`.
-- **Native mobile engines:** iOS Core Haptics (`CHHapticEngine`) + `AVAudioEngine` (ambient, obeys mute switch); Android `VibratorManager` / `VibrationEffect` off the UI thread + `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`). Synthesized 44.1 kHz PCM audio with cached buffers and 3-voice cap (opt-in, `soundEnabled: false` by default). Ships with Privacy Manifest, SPM + CocoaPods, and AGP 8/9 support.
+- **Native mobile engines:** iOS Core Haptics (`CHHapticEngine`) + `AVAudioEngine` (ambient, obeys mute switch); Android `VibratorManager` / `VibrationEffect` off the UI thread + `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`). Synthesized 44.1 kHz PCM audio with cached buffers and 3-voice cap (opt-in, `soundEnabled: false` by default). Ships with Apple Privacy Manifest and Swift Package Manager + CocoaPods support.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/mrmayurgithub/tactile_kit/main/doc/assets/demo.gif" alt="tactile_kit interactive primitives demo" width="640" />
@@ -202,7 +202,7 @@ TactilePress.builder(
 )
 ```
 
-*Springs:* scale and `pressDepth` (`feel.pressSpring`). *Fixed durations:* `40 ms` press defer inside scrollables (prevents scroll-drag buzz/squish, cancels on `kTouchSlop` drift); `65 ms` quick-tap dip hold when released before 75% of press travel; `90 ms` `AnimatedOpacity` if `pressedOpacity < 1.0`.
+*Springs:* scale and `pressDepth` (`feel.pressSpring`). *Fixed durations:* inside scrollables, press is delayed `40 ms` (cancels on `kTouchSlop` drift), so quick scroll swipes don't trigger it while a finger resting longer before scrolling still will; `65 ms` quick-tap dip hold when released before 75% of press travel; `90 ms` `AnimatedOpacity` if `pressedOpacity < 1.0`.
 
 ### `MorphButton`
 Frame-0 size and content morphing across `idle`, `loading`, `success`, and `error` (`IntrinsicWidth`-safe, preserves outgoing child `State`, auto-disables taps while `loading`, shakes horizontally on `error`).
@@ -216,10 +216,30 @@ MorphButton(
     borderRadius: BorderRadius.circular(28),
   ),
   builder: (_, s) => switch (s) {
-    MorphState.idle => const Text('Pay'),
-    MorphState.loading => const CircularProgressIndicator(strokeWidth: 2),
-    MorphState.success => const Text('Paid'),
-    MorphState.error => const Text('Retry'),
+    MorphState.idle => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        child: Text('Pay', style: TextStyle(color: Colors.white)),
+      ),
+    MorphState.loading => const SizedBox.square(
+        dimension: 48,
+        child: Center(
+          child: SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ),
+    MorphState.success => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        child: Text('Paid', style: TextStyle(color: Colors.white)),
+      ),
+    MorphState.error => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        child: Text('Retry', style: TextStyle(color: Colors.white)),
+      ),
   },
 )
 ```
@@ -239,7 +259,7 @@ HoldToConfirm(
 )
 ```
 
-*Springs:* hold scale / confirm pop (`pressSpring`) and cancel/reset snap-back (`snapBackSpring`). *Fixed duration:* forward ramp (`duration`, default `1200 ms`, `Curves.linear`).
+*Springs:* hold scale / confirm pop (`pressSpring`) and cancel/reset snap-back (`snapBackSpring`). *Fixed duration:* forward ramp (`duration`, default `1200 ms`, `Curves.linear`). Starts immediately on touch-down with no scrollable delay.
 
 ## Custom Physics
 
@@ -281,18 +301,18 @@ dart run tactile_kit add --all
 
 ## Accessibility
 
-- **Keyboard:** `FocusableActionDetector` (`Enter`/`Space`). `TactilePress` and `MorphButton` activate `onTap`; `HoldToConfirm` calls `onShortTap` by default (set `allowInstantKeyboardConfirm: true` to confirm on key press).
+- **Keyboard:** `FocusableActionDetector` (`Enter`/`Space`), with no built-in focus indicator (render your own in `child`/`builder`). `TactilePress` and `MorphButton` activate `onTap`; `HoldToConfirm` has no keyboard press-and-hold and calls `onShortTap` by default (set `allowInstantKeyboardConfirm: true` to confirm on key press).
 - **Screen readers:** `Semantics` button/enabled/label on all primitives; `HoldToConfirm` wires `Semantics.onLongPress` to confirm directly.
-- **Reduced motion:** Follows `TactileConfig.reduceMotion` or `MediaQuery.disableAnimationsOf`. Scale stays `1.0`, `pressDepth` is `0.0`, sizes and cancel progress snap immediately, shake is `0.0`, and transitions use `Duration.zero` (forward hold `duration` still runs). **Does not mute haptics or sound** — control `hapticsEnabled` and `soundEnabled` separately.
+- **Reduced motion:** Follows `TactileConfig.reduceMotion` or `MediaQuery.disableAnimationsOf`. Scale stays `1.0` (`TactilePress.builder`'s `pressProgress` stays `0.0`), `pressDepth` is `0.0`, sizes and cancel progress snap immediately, shake is `0.0`, and transitions use `Duration.zero` (forward hold `duration` still runs). **Does not mute haptics or sound** — control `hapticsEnabled` and `soundEnabled` separately.
 
 ## Platform Support
 
 | Platform | Haptics (`NativeHapticDriver`) | Sound (`NativeSoundDriver`, `soundEnabled: true`) |
 |---|---|---|
-| **Android** (API 24+) | `VibratorManager` (31+) / `VibrationEffect` (26+) / `Vibrator` (24–25) off UI thread (`android:required="false"`). Sync `false` when unavailable triggers Dart `HapticFeedback` fallback. | 44.1 kHz PCM on `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`, 3-voice cap). Async `true`; Dart `SystemSound.click` fallback only if channel is unavailable. |
-| **iOS** (13+) | `CHHapticEngine` (intensity + sharpness, auto-shutdown) with `UISelectionFeedbackGenerator` (`tick`), `UIImpactFeedbackGenerator`, and `UINotificationFeedbackGenerator` fallback. Async `true`; Dart fallback only if channel is unavailable. | 44.1 kHz PCM on `AVAudioEngine` (3-node pool, `.ambient` + `.mixWithOthers`). Async `true`; Dart `SystemSound.click` fallback only if channel is unavailable. |
-| **Web** | Skips channel (`!kIsWeb`); calls Flutter `HapticFeedback` (browser-dependent). | Skips channel; calls `SystemSound.click` for `tap`/`tick` only (browser-dependent). |
-| **Desktop** | Skips channel; calls Flutter `HapticFeedback` (typically no-op). | Skips channel; calls `SystemSound.click` for `tap`/`tick` only. |
+| **Android** (API 24+) | `VibratorManager` (31+) / `VibrationEffect` (26+) / `Vibrator` (24–25) off UI thread (`android:required="false"`). `intensity` is ignored on API 24–25 and by `error`, and has little effect without amplitude control. Sync `false` when unavailable triggers Dart `HapticFeedback` fallback. | 44.1 kHz PCM on `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`, 3-voice cap). Async `true`; Dart `SystemSound.click` fallback only if channel is unavailable. |
+| **iOS** (13+) | `CHHapticEngine` (intensity + sharpness, auto-shutdown) with `UISelectionFeedbackGenerator` (`tick`), `UIImpactFeedbackGenerator`, and `UINotificationFeedbackGenerator` fallback. Async `true`; Dart fallback only if channel is unavailable. | 44.1 kHz PCM on `AVAudioEngine` (3-node pool). The first sound cue sets the app's shared `AVAudioSession` category to `.ambient` with `.mixWithOthers` (note for apps managing their own audio session). Async `true`; Dart fallback only if channel is unavailable. |
+| **Web** | Skips channel (`!kIsWeb`); calls Flutter `HapticFeedback` (browser-dependent). | Built-in sound is Android and iOS only; provide a custom `SoundDriver`. |
+| **Desktop** | Skips channel; calls Flutter `HapticFeedback` (typically no-op). | Built-in sound is Android and iOS only; provide a custom `SoundDriver`. |
 
 ## Scope
 
@@ -304,7 +324,7 @@ dart run tactile_kit add --all
 **What `tactile_kit` does not do:**
 - Does not ship a themed component library, color scheme, or design system.
 - Does not author arbitrary `.ahap` or custom raw vibration waveforms beyond the five semantic cues (implement `HapticDriver` if you need custom waveforms).
-- Does not synthesize procedural audio on Web or Desktop (falls back to `SystemSound.click` for `tap`/`tick` only; implement `SoundDriver` for custom Web Audio).
+- Does not ship built-in sound for Web or Desktop (built-in sound is Android and iOS only; implement `SoundDriver` for other platforms).
 
 ## Bugs or Requests
 

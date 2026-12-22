@@ -1,9 +1,9 @@
 ---
 name: tactile-kit
-description: Integrate tactile_kit (v0.1.0) into a Flutter app to add press springs, hold-to-confirm, state-morphing buttons, haptics, and optional sound around existing widgets. Do not use for non-Flutter projects or when a full styled component library is requested.
+description: Integrate tactile_kit (v0.1.8) into a Flutter app to add press springs, hold-to-confirm, state-morphing buttons, haptics, and optional sound around existing widgets. Do not use for non-Flutter projects or when a full styled component library is requested.
 ---
 
-# Using `tactile_kit` (v0.1.0)
+# Using `tactile_kit` (v0.1.8)
 
 Read [llms.txt](llms.txt) for all exact signatures, defaults, CLI flags, and platform behavior. Import only `package:tactile_kit/tactile_kit.dart`, and keep the user's existing colors, typography, and layout untouched.
 
@@ -31,6 +31,6 @@ Read [llms.txt](llms.txt) for all exact signatures, defaults, CLI flags, and pla
 8. **Avoid nested tap handlers:** Remove inner `GestureDetector` / `InkWell` tap handlers inside `TactilePress` or `HoldToConfirm` so gesture arenas do not conflict.
 9. **Overflowing effects need `Clip.none`:** Set `clipBehavior: Clip.none` on `MorphButton` or `SpringAnimatedSize` if a child animates outside its bounds (confetti, glows).
 10. **Transition-only feedback on `MorphButton`:** `successFeedback` and `errorFeedback` fire only on state changes after initial mount.
-11. **Reduced motion does not mute feedback:** `reduceMotion: true` / `MediaQuery.disableAnimationsOf` removes motion (`scale` stays `1.0`, sizes snap, shake is `0.0`), but haptics and sound still fire unless `hapticsEnabled` / `soundEnabled` are turned off.
-12. **Springs vs fixed durations:** Press scale, morph sizing, error shake, and hold snap-back use springs; scroll-guard press defer (`40 ms` inside `Scrollable` ancestors, cancels on `kTouchSlop` drift), quick-tap hold (`65 ms` when released before reaching 75% of press travel), `pressedOpacity` (`90 ms`), `MorphButton` content/decoration transitions (`180 ms` / `220 ms`), and `HoldToConfirm` forward progress (`duration`, linear) use fixed durations.
+11. **Reduced motion does not mute feedback:** `reduceMotion: true` / `MediaQuery.disableAnimationsOf` removes motion (`scale` stays `1.0`, `TactilePress.builder` `pressProgress` stays `0.0`, sizes snap, shake is `0.0`), but haptics and sound still fire unless `hapticsEnabled` / `soundEnabled` are turned off.
+12. **Springs vs fixed durations:** Press scale, morph sizing, error shake, and hold snap-back use springs; inside `Scrollable` ancestors, `TactilePress` delays press `40 ms` (cancels on `kTouchSlop` drift, so quick scroll swipes don't trigger it while a finger resting longer still will; `HoldToConfirm` starts immediately on touch-down), quick-tap hold (`65 ms` when released before reaching 75% of press travel), `pressedOpacity` (`90 ms`), `MorphButton` content/decoration transitions (`180 ms` / `220 ms`), and `HoldToConfirm` forward progress (`duration`, linear) use fixed durations.
 13. **Testing:** Inject fake drivers or `NoopHapticDriver` / `NoopSoundDriver` via `TactileScope` instead of hitting platform channels, and verify real haptics/audio on a device.

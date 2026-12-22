@@ -204,9 +204,8 @@ class _TactilePressState extends State<TactilePress>
     _cancelTimers();
 
     if (context.findAncestorStateOfType<ScrollableState>() != null) {
-      // Inside a Scrollable, defer squish and pressFeedback briefly so scroll
-      // drags do not trigger phantom dips or haptics before the gesture arena
-      // resolves.
+      // Inside a Scrollable, delay press by 40 ms so quick scroll swipes do
+      // not trigger it; a finger that rests longer before scrolling still will.
       _scrollDeferTimer = Timer(_scrollablePressDelay, () {
         _scrollDeferTimer = null;
         if (!mounted || _activePointer != event.pointer) return;

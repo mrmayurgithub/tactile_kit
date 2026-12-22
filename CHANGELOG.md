@@ -1,3 +1,8 @@
+## 0.1.8
+
+* Clarified platform, scrollable delay, accessibility, and reduced-motion documentation across `README.md`, `llms.txt`, `SKILL.md`, and dartdoc comments.
+* Fixed `MorphButton` example contrast in `README.md` and aligned podspec/Gradle/doc versions.
+
 ## 0.1.7
 
 * Added GitHub Actions CI workflow, 3-layer architecture diagram, Scope section in `README.md`, and `context7.json` for AI coding agents.
@@ -9,7 +14,7 @@
 
 ## 0.1.5
 
-* Deferred `TactilePress` squish and press feedback by `40 ms` inside `Scrollable` ancestors so scrolling lists never triggers phantom dips or haptics, while keeping fast taps responsive.
+* Delayed `TactilePress` squish and press feedback by `40 ms` inside `Scrollable` ancestors so quick scroll swipes do not trigger it (a finger resting longer before scrolling still will), while keeping fast taps responsive.
 * Added `kTouchSlop` drag-off cancellation in `TactilePress` so dragging off a button immediately rebounds before pointer-up, and hardened pointer state cleanup on disable/keyboard activation.
 
 ## 0.1.4

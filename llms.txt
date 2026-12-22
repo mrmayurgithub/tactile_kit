@@ -1,6 +1,6 @@
 # tactile_kit
 
-> Flutter widgets (v0.1.0) that add press springs, haptics and optional sound to your own UI, plus hold-to-confirm and loading/success/error buttons.
+> Flutter widgets (v0.1.8) that add press springs, haptics and optional sound to your own UI, plus hold-to-confirm and loading/success/error buttons.
 
 `import 'package:tactile_kit/tactile_kit.dart';` · Flutter >= 3.27.0 · Dart >= 3.5.0 · no third-party Dart dependencies.
 
@@ -12,7 +12,7 @@
   - **Fixed durations / curves:** `TactilePress` quick-tap dip hold (`65 ms` when released before reaching 75% of press travel) and optional `pressedOpacity` (`AnimatedOpacity`, `90 ms`); `MorphButton` content swap (`AnimatedSwitcher`, `contentTransitionDuration` default `180 ms`, staggered `easeInCubic`/`easeOutCubic`) and optional `decorationBuilder` (`AnimatedContainer`, `decorationDuration` default `220 ms`, `easeOutCubic`); `HoldToConfirm` forward hold ramp (`duration` default `1200 ms`, `Curves.linear`).
 - **Defaults:** driver errors are swallowed, `soundEnabled` is `false`, `hapticsEnabled` is `true`, and `reduceMotion: null` follows `MediaQuery.disableAnimationsOf`.
 
-## Public API Reference (v0.1.0)
+## Public API Reference (v0.1.8)
 
 ### `TactileScope` (InheritedWidget)
 `const TactileScope({Key? key, required TactileConfig config, required Widget child})`
@@ -111,7 +111,7 @@ const TactilePress({
 - `.builder` replaces `child` with `required TactilePressBuilder builder` = `Widget Function(BuildContext, double pressProgress)` (`0.0` rest -> `1.0` full press).
 - Null overrides resolve from scope `feel`: `pressedScale`, `pressDepth` (`0.0`), `pressedOpacity` (`1.0`), `pressSpring`.
 - Interactive only when `enabled && (onTap != null || onLongPress != null)`; otherwise inert.
-- Includes `Semantics(button: onTap != null, enabled: ..., label: semanticLabel)`, `FocusableActionDetector` (`Enter`/`Space` runs `onTap`), and mouse cursor; defers press `40 ms` inside `Scrollable` ancestors and cancels on `kTouchSlop` drift (no phantom scroll-drag haptics); quick taps hold the dip `65 ms` when released before reaching 75% of press travel; `pressedOpacity < 1.0` uses `AnimatedOpacity` (`90 ms`, `Duration.zero` under reduced motion), omitted when `1.0`.
+- Includes `Semantics(button: onTap != null, enabled: ..., label: semanticLabel)`, `FocusableActionDetector` (`Enter`/`Space` runs `onTap`; no built-in focus indicator), and mouse cursor; inside `Scrollable` ancestors, press is delayed `40 ms` (cancels on `kTouchSlop` drift) so quick scroll swipes don't trigger it, though a finger resting longer before scrolling still will; quick taps hold the dip `65 ms` when released before reaching 75% of press travel; `pressedOpacity < 1.0` uses `AnimatedOpacity` (`90 ms`, `Duration.zero` under reduced motion), omitted when `1.0`.
 
 ### `MorphButton` / `MorphState`
 `enum MorphState { idle, loading, success, error }`
@@ -177,10 +177,10 @@ const HoldToConfirm({
   String? semanticLabel,
 })
 ```
-- Interactive only when `enabled && onConfirmed != null`.
+- Interactive only when `enabled && onConfirmed != null`. Starts immediately on touch-down (no scrollable delay).
 - Forward progress ramps linearly over `duration`; `hapticSteps: N` fires `N - 1` intermediate ticks with intensity `0.38 + 0.60 * (stepIndex / (hapticSteps - 1))`.
 - Release at progress `< 0.04` reports `HoldCancelReason.shortTap`. Callback order: `onCancelDetails` always -> `onShortTap` (short tap) or, when progress >= `0.04`, `cancelFeedback` + `onCancel`. `disabled` cancels fire no callbacks.
-- Accessibility: `Semantics.onLongPress` confirms directly; keyboard `Enter`/`Space` fires `onShortTap` unless `allowInstantKeyboardConfirm: true`.
+- Accessibility: `Semantics.onLongPress` confirms directly; keyboard `Enter`/`Space` has no press-and-hold and fires `onShortTap` unless `allowInstantKeyboardConfirm: true` (no built-in focus indicator).
 - `resetAfterConfirm: false` latches progress at `1.0` until the next hold starts from `0.0`.
 
 ## CLI Commands
@@ -204,14 +204,14 @@ dart run tactile_kit --help
 
 | Platform | Haptics (`NativeHapticDriver`) | Sound (`NativeSoundDriver`, when `soundEnabled: true`) |
 |---|---|---|
-| **Android** (minSdk 24) | `MethodChannel('dev.tactilekit/haptics')` -> `VibratorManager` (API 31+) / `VibrationEffect` (API 26+) / legacy `Vibrator` (API 24–25) off the UI thread (`VIBRATE` permission merged, `android:required="false"`). Synchronously returns `false` when no vibrator or permission is available, triggering Dart `HapticFeedback` fallback. | `MethodChannel('dev.tactilekit/sound')` -> 44.1 kHz mono PCM on `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`, cached buffers, max 3 concurrent tracks). Dispatches asynchronously and returns `true` immediately; Dart `SystemSound.play(SystemSoundType.click)` fallback only runs if the plugin channel is unavailable (`MissingPluginException` / `PlatformException` / tests). |
-| **iOS** (13+) | `MethodChannel('dev.tactilekit/haptics')` -> Core Haptics (`CHHapticEngine`, intensity + sharpness, auto-shutdown) with `UISelectionFeedbackGenerator` (for `tick`), `UIImpactFeedbackGenerator`, and `UINotificationFeedbackGenerator` fallback. Dispatches asynchronously and returns `true` immediately; Dart `HapticFeedback` fallback only runs if the plugin channel is unavailable. | `MethodChannel('dev.tactilekit/sound')` -> 44.1 kHz mono PCM on `AVAudioEngine` (cached buffers, 3-node pool, `AVAudioSession.Category.ambient` + `.mixWithOthers`). Dispatches asynchronously and returns `true` immediately; Dart `SystemSound.play(SystemSoundType.click)` fallback only runs if the plugin channel is unavailable. |
-| **Web** | Skips method channel (`!kIsWeb`) and calls Flutter's `HapticFeedback` (`selectionClick`, `lightImpact`, `mediumImpact`, `heavyImpact`, `vibrate`); browser-dependent (no-op where unsupported). | Skips method channel and calls `SystemSound.play(SystemSoundType.click)` for `tap` / `tick` only; silent for `thud`, `confirm`, `error` (browser-dependent). |
-| **Desktop** (macOS / Windows / Linux) | Skips method channel and calls Flutter's `HapticFeedback` (typically a no-op on desktop). | Skips method channel and calls `SystemSound.play(SystemSoundType.click)` for `tap` / `tick` only; silent for `thud`, `confirm`, `error`. |
+| **Android** (minSdk 24) | `MethodChannel('dev.tactilekit/haptics')` -> `VibratorManager` (API 31+) / `VibrationEffect` (API 26+) / legacy `Vibrator` (API 24–25) off the UI thread (`VIBRATE` permission merged, `android:required="false"`). `intensity` is ignored on API 24–25 and by `error`, and has little effect without amplitude control. Synchronously returns `false` when no vibrator or permission is available, triggering Dart `HapticFeedback` fallback. | `MethodChannel('dev.tactilekit/sound')` -> 44.1 kHz mono PCM on `AudioTrack` (`USAGE_ASSISTANCE_SONIFICATION`, cached buffers, max 3 concurrent tracks). Dispatches asynchronously and returns `true` immediately; Dart `SystemSound.play(SystemSoundType.click)` fallback only runs if the plugin channel is unavailable (`MissingPluginException` / `PlatformException` / tests). |
+| **iOS** (13+) | `MethodChannel('dev.tactilekit/haptics')` -> Core Haptics (`CHHapticEngine`, intensity + sharpness, auto-shutdown) with `UISelectionFeedbackGenerator` (for `tick`), `UIImpactFeedbackGenerator`, and `UINotificationFeedbackGenerator` fallback. Dispatches asynchronously and returns `true` immediately; Dart `HapticFeedback` fallback only runs if the plugin channel is unavailable. | `MethodChannel('dev.tactilekit/sound')` -> 44.1 kHz mono PCM on `AVAudioEngine` (cached buffers, 3-node pool). The first sound cue sets the app's shared `AVAudioSession` category to `.ambient` with `.mixWithOthers` (note for apps managing their own audio session). Dispatches asynchronously and returns `true` immediately; Dart fallback only runs if the plugin channel is unavailable. |
+| **Web** | Skips method channel (`!kIsWeb`) and calls Flutter's `HapticFeedback` (`selectionClick`, `lightImpact`, `mediumImpact`, `heavyImpact`, `vibrate`); browser-dependent (no-op where unsupported). | Built-in sound is Android and iOS only; provide a custom `SoundDriver`. |
+| **Desktop** (macOS / Windows / Linux) | Skips method channel and calls Flutter's `HapticFeedback` (typically a no-op on desktop). | Built-in sound is Android and iOS only; provide a custom `SoundDriver`. |
 
 ## Reduced Motion
 
-- `TactilePress`: scale stays `1.0`, `pressDepth` offset stays `0.0`, skips the `65 ms` quick-tap hold, `pressedOpacity` duration becomes `Duration.zero`.
+- `TactilePress`: scale stays `1.0` (`TactilePress.builder`'s `pressProgress` stays `0.0`), `pressDepth` offset stays `0.0`, skips the `65 ms` quick-tap hold, `pressedOpacity` duration becomes `Duration.zero`.
 - `MorphButton` / `SpringAnimatedSize`: snaps directly to target size, zeroes horizontal error shake, content and decoration transitions become `Duration.zero`.
 - `HoldToConfirm`: scale stays `1.0` (no hold squish or confirm pop), cancel/reset snaps progress to `0.0` (forward `duration` still runs).
 - Reduced motion does **not** mute haptics or sound; gate `hapticsEnabled` and `soundEnabled` separately.
