@@ -3,8 +3,9 @@
 An interactive coffee checkout app demonstrating `tactile_kit` v0.1.0:
 
 - **Lab controls:** Switch live between `Crisp`, `Snappy`, `Soft`, and `Heavy`, and toggle **Haptics**, **Procedural Micro-Audio**, **Reduce Motion**, and **Simulate Card Decline**.
-- **Tip keycaps (`TactilePress.builder`):** Four tip buttons (`No tip`, `+₹20`, `+₹50`, `+₹100`) with spring-driven lip and shadow compression.
-- **Pay pill (`HoldToConfirm` + `MorphButton`):** Press-and-hold payment pill with accelerating detents, `onShortTap` hint, early-release snap-back, and morphing across `idle → loading → success / error`.
+- **Tappable wallet card (`TactilePress`):** Tap the brushed-metal card to switch between `tactile / personal` and `tactile / everyday` with spring press feedback.
+- **Tip keycaps (`TactilePress.builder`) & spring-driven total (`SpringDriver`):** Four tip buttons (`No tip`, `+₹20`, `+₹50`, `+₹100`) with spring-driven lip/shadow compression that animate the checkout total with `SpringDriver`.
+- **Pay pill (`HoldToConfirm` + `MorphButton`):** Press-and-hold payment pill with accelerating detents, `onShortTap` hint, hint reset on `onHoldStart`, early-release snap-back, and morphing across `idle → loading → success / error`.
 - **Cue Pad:** Test `tick`, `tap`, `thud`, `confirm`, and `error` individually on a real device.
 
 ## Run

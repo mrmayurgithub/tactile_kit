@@ -158,7 +158,9 @@ class NativeSoundDriver implements SoundDriver {
   int get hashCode => runtimeType.hashCode;
 }
 
-/// Default no-op [SoundDriver] used when micro-audio is disabled or mocked.
+/// A [SoundDriver] that performs no action, useful in tests or to disable audio
+/// explicitly. (The default driver in `TactileConfig` is [NativeSoundDriver],
+/// gated by `soundEnabled: false`.)
 class NoopSoundDriver implements SoundDriver {
   /// Creates a no-op sound driver.
   const NoopSoundDriver();

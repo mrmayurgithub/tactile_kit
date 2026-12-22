@@ -6,7 +6,7 @@ import 'package:flutter/physics.dart';
 /// authoring model (`duration` + `bounce`).
 abstract final class TactileSpring {
   /// Creates a [SpringDescription] from perceptual [duration] (in seconds)
-  /// and [bounce] in `[-1.0, 0.95]`.
+  /// and [bounce] in `[-0.95, 0.95]`.
   ///
   /// - `bounce == 0.0`: critically damped (fast settle, zero overshoot).
   /// - `bounce > 0.0`: underdamped (increasingly bouncy recoil).

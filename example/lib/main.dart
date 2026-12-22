@@ -91,7 +91,7 @@ class _CheckoutState extends State<_Checkout>
     _amount.animateTo(
       (450 + value).toDouble(),
       spring: config.feel.morphSpring,
-      snap: config.resolveReduceMotion(context),
+      snap: config.readReduceMotion(context),
     );
   }
 
