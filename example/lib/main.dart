@@ -239,7 +239,9 @@ class _CheckoutState extends State<_Checkout>
         value: value,
         onChanged: onChanged,
         activeTrackColor: _lime,
-        activeThumbColor: _ink,
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? _ink : _paper,
+        ),
       );
 
   @override
