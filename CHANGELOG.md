@@ -1,3 +1,8 @@
+## 0.1.7
+
+* Added GitHub Actions CI workflow, 3-layer architecture diagram, Scope section in `README.md`, and `context7.json` for AI coding agents.
+* Fixed Flutter 3.27 compatibility in `example/lib/main.dart` (`SwitchListTile.adaptive` `thumbColor`) and cut package archive size to ~528 KB by removing redundant per-widget GIFs.
+
 ## 0.1.6
 
 * Removed `pubspec.yaml` `screenshots:` sidebar thumbnails and unused static PNGs (README GIFs remain the primary visuals).

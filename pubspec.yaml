@@ -2,7 +2,7 @@ name: tactile_kit
 description: >-
   Flutter widgets that add press springs, haptics, and optional sound to your
   own UI, plus hold-to-confirm and loading/success/error buttons.
-version: 0.1.6
+version: 0.1.7
 homepage: https://github.com/mrmayurgithub/tactile_kit
 repository: https://github.com/mrmayurgithub/tactile_kit
 issue_tracker: https://github.com/mrmayurgithub/tactile_kit/issues
