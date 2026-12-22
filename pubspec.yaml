@@ -1,8 +1,7 @@
 name: tactile_kit
 description: >-
-  Wrapper-first tactile micro-interactions for Flutter: interruptible spring
-  physics, synced native haptics, and pluggable micro-audio with zero visual
-  lock-in.
+  Flutter widgets that add press springs, haptics, and optional sound to your
+  own UI, plus hold-to-confirm and loading/success/error buttons.
 version: 0.1.0
 homepage: https://github.com/mrmayurgithub/tactile_kit
 repository: https://github.com/mrmayurgithub/tactile_kit

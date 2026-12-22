@@ -30,7 +30,7 @@ void main() {
   ]) {
     testWidgets('Checkout fits ${size.width} × ${size.height}', (tester) async {
       await mount(tester, size: size);
-      expect(find.text('Blue Tokai'), findsOneWidget);
+      expect(find.text('Kestrel'), findsOneWidget);
       expect(find.text('₹470'), findsOneWidget);
       expect(find.text('Hold to Pay ₹470'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
@@ -65,7 +65,8 @@ void main() {
         await tester.startGesture(tester.getCenter(find.byType(HoldToConfirm)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.textContaining('Authorizing'), findsWidgets);
+    expect(find.textContaining('Keep holding'), findsWidgets);
+    expect(find.text('A little pressure. A little magic.'), findsOneWidget);
     await gesture.up();
     await tester.pumpAndSettle();
     expect(

@@ -394,7 +394,7 @@ class _CheckoutState extends State<_Checkout>
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                      Text('Blue Tokai',
+                      Text('Kestrel',
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -515,6 +515,8 @@ class _CheckoutState extends State<_Checkout>
                                   hapticSteps: 6,
                                   confirmFeedback: TactileEvent.none,
                                   semanticLabel: 'Hold to Pay ₹${450 + _tip}',
+                                  onHoldStart: () => setState(() => _hint =
+                                      'A little pressure. A little magic.'),
                                   onConfirmed: _pay,
                                   onShortTap: () => setState(() => _hint =
                                       'Press and hold for a moment to authorize.'),
@@ -522,7 +524,7 @@ class _CheckoutState extends State<_Checkout>
                                       'Released early. Hold when you’re ready.'),
                                   builder: (context, progress, holding) {
                                     final label = holding
-                                        ? 'Authorizing  ${(progress * 100).round()}%'
+                                        ? 'Keep holding ${(progress * 100).round()}%'
                                         : 'Hold to Pay ₹${450 + _tip}';
                                     Widget content(Color color) => Center(
                                             child: Row(
@@ -805,6 +807,8 @@ class _WalletCard extends StatelessWidget {
                                         alternate
                                             ? '••••  ••••  ••••  8080'
                                             : '••••  ••••  ••••  4242',
+                                        maxLines: 1,
+                                        softWrap: false,
                                         style: const TextStyle(
                                             fontSize: 16,
                                             letterSpacing: 1.5,
@@ -816,9 +820,9 @@ class _WalletCard extends StatelessWidget {
                                         style: TextStyle(
                                             fontSize: 7, letterSpacing: 1.5)),
                                   ])),
-                              const Text('VISA',
+                              const Text('NOVA',
                                   style: TextStyle(
-                                      fontSize: 24,
+                                      fontSize: 23,
                                       fontStyle: FontStyle.italic,
                                       fontWeight: FontWeight.w900,
                                       letterSpacing: -1)),
